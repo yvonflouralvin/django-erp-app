@@ -1,0 +1,19 @@
+{
+    "name":"Core SAAS",
+    "description": "SAAS",
+    "version": "1.0.1",
+    "depends":[ 
+    ],
+    "restrict-tenant": [ 
+        "saas_cd"
+    ],
+    "roles":[
+    ],
+    "jobs": [
+        {
+            "id":"tenant_creation",
+            "description":"Job utilisé pour la création d'un tenant",
+            "target": "tenant.utils.create_tenant"
+        }
+    ]
+}

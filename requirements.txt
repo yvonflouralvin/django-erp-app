@@ -1,0 +1,17 @@
+django
+djangorestframework
+markdown
+django-filter
+django-cors-headers
+djangorestframework_simplejwt
+psycopg2
+python-slugify
+pdf2image
+weasyprint
+celery
+redis
+channels
+channels_redis
+daphne
+requests
+django-extensions
