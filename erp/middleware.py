@@ -143,7 +143,14 @@ class DynamicAllowHostMiddleware:
     def __init__(self, get_response):
         self.get_response = get_response
 
+        # Charger les routes autorisées depuis la variable d'environnement
+        self.allowed_routes = os.getenv('ALLOWED_ROUTES', '').split(',')
+
     def __call__(self, request):
+
+        # Si la route est dans les routes autorisées, on passe directement la requête sans vérification
+        if any(request.path.startswith(route) for route in self.allowed_routes):
+            return self.get_response(request)
 
         graphql = GraphQL()
         tenants, total_rows, total_pages = graphql.select_from_table_depth({

@@ -21,14 +21,14 @@ graphql = GraphQL()
 
 
 # Celery settings
-CELERY_BROKER_URL = "redis://erp_stack_redis:6379"
-CELERY_RESULT_BACKEND = "redis://erp_stack_redis:6379"
+CELERY_BROKER_URL = "redis://prod_erp_stack_redis:6379"
+CELERY_RESULT_BACKEND = "redis://prod_erp_stack_redis:6379"
 
 CHANNEL_LAYERS = {
     'default': {
         'BACKEND': 'channels_redis.core.RedisChannelLayer',
         'CONFIG': {
-            "hosts": [('erp_stack_redis', 6379)],  # Assurez-vous que Redis est installé et en cours d'exécution
+            "hosts": [('prod_erp_stack_redis', 6379)],  # Assurez-vous que Redis est installé et en cours d'exécution
         },
     },
 }
