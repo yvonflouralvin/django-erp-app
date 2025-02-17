@@ -68,40 +68,46 @@ def process_manifest_for(folder_path, folder_name, db_name):
                 if os.path.exists(reports_template_folder):
                     reports_templates = os.listdir(reports_template_folder)
                     for template_name in reports_templates:
-                        print("Template Name :", template_name)
-                        # Open the file in read mode ('r')
-                        with open(os.path.join(reports_template_folder, template_name), 'r') as file:
-                            content = file.read()  # Read the entire file content
-                        #print(content)
+                        try:
+                            print("Template Name :", template_name)
+                            # Open the file in read mode ('r')
+                            with open(os.path.join(reports_template_folder, template_name), 'r') as file:
+                                content = file.read()  # Read the entire file content
+                            #print(content)
 
-                        reporter = ReporterTemplate.objects.using(db_name).filter(name=str(template_name).replace(".html", ""), application=app)
-                        if not reporter.exists():
-                            reporter = ReporterTemplate.objects.using(db_name).create(name=str(template_name).replace(".html", ""), application=app)
-                        else: 
-                            reporter = reporter.first()
-                        reporter.content = content
-                        reporter.save()
+                            reporter = ReporterTemplate.objects.using(db_name).filter(name=str(template_name).replace(".html", ""), application=app)
+                            if not reporter.exists():
+                                reporter = ReporterTemplate.objects.using(db_name).create(name=str(template_name).replace(".html", ""), application=app)
+                            else: 
+                                reporter = reporter.first()
+                            reporter.content = content
+                            reporter.save()
+                        except Exception as e :
+                            print(e)
 
                 # Enregistrement des roles 
                 for role in roles :
-                    contenttype = ContentType.objects.using(db_name).filter(app_label=folder_name)
-                    if contenttype.exists() :
-                        contenttype = contenttype.first()
-                        #print("Le ContentType : ", contenttype, " ID : ", contenttype.id)
-                        permission = Permission.objects.using(db_name).filter(codename= role["id"])
-                        if not permission.exists():
-                            permission = Permission()
-                        else : 
-                            permission = permission.first()
-                        permission.codename = role["id"]
-                        permission.name = role["name"]
-                        permission.content_type = contenttype
-                        permission.save()
-                        #print(permission)
+                    try:
+                        contenttype = ContentType.objects.using(db_name).filter(app_label=folder_name)
+                        if contenttype.exists() :
+                            contenttype = contenttype.first()
+                            #print("Le ContentType : ", contenttype, " ID : ", contenttype.id)
+                            permission = Permission.objects.using(db_name).filter(codename= role["id"])
+                            if not permission.exists():
+                                permission = Permission()
+                            else : 
+                                permission = permission.first()
+                            permission.codename = role["id"]
+                            permission.name = role["name"]
+                            permission.content_type = contenttype
+                            permission.save()
+                            #print(permission)
+                    except Exception as e :
+                        print(e)
 
                 for job in jobs :
                     try:
-                        job_template = JobTemplate.objects.using(db_name).create(
+                        job_template, created = JobTemplate.objects.using(db_name).update_or_create(
                             id = job["id"],
                             description = job["description"],
                             target = job["target"]

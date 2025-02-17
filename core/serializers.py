@@ -5,4 +5,4 @@ from core.models import User
 class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
-        fields = ('id', 'username', 'name', 'first_name', 'last_name', 'phone', 'is_superuser', 'is_staff')
+        fields = ('id', 'username', 'name', 'first_name', 'last_name', 'phone', 'is_superuser', 'is_staff', 'email')
