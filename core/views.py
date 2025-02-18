@@ -13,7 +13,9 @@ from django.views.decorators.csrf import csrf_exempt
 from django.utils.decorators import method_decorator
 from django.http import JsonResponse
 from celery.result import AsyncResult
-
+from .serializers import UserSerializer
+from rest_framework.decorators import action
+from rest_framework import viewsets, permissions
 
 class AddPermissionToUserView(APIView):
     permission_classes = [IsAuthenticated]  # S'assurer que l'utilisateur est authentifié
@@ -223,3 +225,23 @@ def task_status(request, task_id):
         status = task_result.status  # This could be 'PENDING', 'STARTED', 'SUCCESS', etc.
 
     return JsonResponse({'task_id': task_id, 'status': status, 'result': result})
+
+
+class UserViewSet(viewsets.ModelViewSet):
+    queryset = User.objects.all()
+    serializer_class = UserSerializer 
+    permission_classes = [permissions.IsAuthenticated]
+
+    @action(detail=False, methods=['get', 'put'], url_path='me')
+    def me(self, request):
+        user = request.user
+        
+        if request.method == 'GET':
+            serializer = self.get_serializer(user)
+            return Response(serializer.data)
+
+        elif request.method == 'PUT':
+            serializer = self.get_serializer(user, data=request.data, partial=True)
+            serializer.is_valid(raise_exception=True)
+            serializer.save()
+            return Response(serializer.data)

@@ -19,7 +19,7 @@ from django.urls import path, include
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 from django.contrib import admin
 from django.urls import path, include
-from core.views import UserDetailView, RegisterView, OneUserDetailView, RemovePermissionFromUserView, AddPermissionToUserView
+from core.views import UserDetailView, RegisterView, OneUserDetailView, RemovePermissionFromUserView, AddPermissionToUserView, UserViewSet
 from tenant.views import CreateTenantAPIView
 from graphql.viewsets import GenericViewSet
 
@@ -40,6 +40,10 @@ urlpatterns = [
     path('api/apps/auth/token/refresh/', TokenRefreshView.as_view(), name='token_refresh'), 
     path('api/apps/auth/details/', UserDetailView.as_view(), name='user_details'),
     path('api/apps/auth/details/<id>', OneUserDetailView.as_view(), name='user_details'),
+    path('api/apps/auth/me/', UserViewSet.as_view({
+        'get': 'me',
+        'put': 'me',
+    }), name='user-me'),
     path('api/apps/auth/register/', RegisterView.as_view(), name='register'),
     
     path('api/apps/auth/remove-permission-from-user/', RemovePermissionFromUserView.as_view(), name='remove_permission_from_user'),
