@@ -15,3 +15,5 @@ channels_redis
 daphne
 requests
 django-extensions
+pandas
+openpyxl
