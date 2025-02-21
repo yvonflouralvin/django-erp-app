@@ -4,6 +4,7 @@ import json
 from channels.generic.websocket import AsyncWebsocketConsumer
 from asgiref.sync import async_to_sync
 from channels.layers import get_channel_layer
+from slugify import slugify
 
 
 class UserConsumer(AsyncWebsocketConsumer):
@@ -22,7 +23,7 @@ class UserConsumer(AsyncWebsocketConsumer):
         if user is not None :
 
             self.user = self.scope["user"]
-            self.group_name = f"user_{self.user['username']}"  # Crée un groupe unique basé sur le nom d'utilisateur
+            self.group_name = f"user_{slugify(self.user['username'])}"  # Crée un groupe unique basé sur le nom d'utilisateur
 
             # Ajouter l'utilisateur à son groupe
             await self.channel_layer.group_add(
@@ -78,7 +79,7 @@ class UserConsumer(AsyncWebsocketConsumer):
 def send_job_answer(username: str, uuid: str, payload: dict ):
     channel_layer = get_channel_layer()
     async_to_sync(channel_layer.group_send)(
-        f'user_{username}',
+        f'user_{slugify(username)}',
         {
             'type': 'user.message',  # Custom message type defined in your consumer
             'message': {
