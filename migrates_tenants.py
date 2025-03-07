@@ -101,7 +101,7 @@ def process_manifest_for(folder_path, folder_name, db_name):
                             permission.name = role["name"]
                             permission.content_type = contenttype
                             permission.save()
-                            #print(permission)
+                            print(f'Role : {role["name"]} -> saved')
                     except Exception as e :
                         print(e)
 
