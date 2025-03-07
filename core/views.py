@@ -3,7 +3,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from django.contrib.auth.models import Permission
-from core.models import User
+from core.models import User, ListView
 from rest_framework import status
 import json
 from django.http import JsonResponse
@@ -16,6 +16,7 @@ from celery.result import AsyncResult
 from .serializers import UserSerializer
 from rest_framework.decorators import action
 from rest_framework import viewsets, permissions
+from django.utils.module_loading import import_string
 
 class AddPermissionToUserView(APIView):
     permission_classes = [IsAuthenticated]  # S'assurer que l'utilisateur est authentifié
@@ -245,3 +246,84 @@ class UserViewSet(viewsets.ModelViewSet):
             serializer.is_valid(raise_exception=True)
             serializer.save()
             return Response(serializer.data)
+
+class DynamicViewSetProxy(APIView):
+    def get_viewset_instance(self, viewset_name, request, *args, **kwargs):
+        """
+        Charge dynamiquement un ViewSet et le configure avec la requête.
+        """
+        try:
+            list_view = ListView.objects.get(id=viewset_name)
+            # Importer le ViewSet dynamiquement
+            viewset_class = import_string(f"{list_view.controller}")
+
+            if not hasattr(viewset_class, 'as_view'):
+                return None, Response(
+                    {"error": f"{viewset_name} n'est pas un ViewSet valide"},
+                    status=status.HTTP_400_BAD_REQUEST
+                )
+
+            # Instancier le ViewSet
+            viewset = viewset_class()
+            viewset.request = request  # Associer la requête au ViewSet
+            viewset.args = args
+            viewset.kwargs = kwargs
+
+            return viewset, None
+        except ImportError:
+            return None, Response(
+                {"error": f"Le ViewSet {viewset_name} n'existe pas"},
+                status=status.HTTP_404_NOT_FOUND
+            )
+    def dispatch_action(self, request, viewset, action_name, *args, **kwargs):
+        """
+        Vérifie si l'action existe dans le ViewSet et l'exécute.
+        """
+        if hasattr(viewset, action_name):
+            action_method = getattr(viewset, action_name)
+            return action_method(request, *args, **kwargs)
+
+        return Response(
+            {"error": f"L'action {action_name} n'existe pas dans {viewset.__class__.__name__}"},
+            status=status.HTTP_400_BAD_REQUEST
+        )
+
+    def get(self, request, viewset_name, action_name=None, *args, **kwargs):
+        viewset, error_response = self.get_viewset_instance(viewset_name, request, *args, **kwargs)
+        if error_response:
+            return error_response
+
+        if action_name:
+            return self.dispatch_action(request, viewset, action_name, *args, **kwargs)
+
+        return viewset.list(request, *args, **kwargs)
+
+    def post(self, request, viewset_name, action_name=None, *args, **kwargs):
+        viewset, error_response = self.get_viewset_instance(viewset_name, request, *args, **kwargs)
+        if error_response:
+            return error_response
+
+        if action_name:
+            return self.dispatch_action(request, viewset, action_name, *args, **kwargs)
+
+        return viewset.create(request, *args, **kwargs)
+
+    def put(self, request, viewset_name, action_name=None, *args, **kwargs):
+        viewset, error_response = self.get_viewset_instance(viewset_name, request, *args, **kwargs)
+        if error_response:
+            return error_response
+
+        if action_name:
+            return self.dispatch_action(request, viewset, action_name, *args, **kwargs)
+
+        return viewset.update(request, *args, **kwargs)
+
+    def delete(self, request, viewset_name, action_name=None, *args, **kwargs):
+        viewset, error_response = self.get_viewset_instance(viewset_name, request, *args, **kwargs)
+        if error_response:
+            return error_response
+
+        if action_name:
+            return self.dispatch_action(request, viewset, action_name, *args, **kwargs)
+
+        return viewset.destroy(request, *args, **kwargs)

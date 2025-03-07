@@ -59,3 +59,8 @@ class User(AbstractUser,  PermissionsMixin):
 
     def __str__(self):
         return self.username
+
+class ListView(models.Model):
+    id = models.CharField(max_length=1000, primary_key=True)
+    description = models.TextField(default="")
+    controller = models.CharField(null=False, max_length=1000)
