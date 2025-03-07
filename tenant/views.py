@@ -261,14 +261,14 @@ class ApplicationViewSet(viewsets.ModelViewSet):
         statut = self.request.query_params.get('statut', None)
 
         # Récupérer le host de la requête en cours
-        request_host = self.request.get_host()  # Le host de la requête (domaine + port)
+        # request_host = self.request.get_host()  # Le host de la requête (domaine + port)
 
         # utl.get_tenant(self.req)
         # Récupérer le nom de la base de données actuelle
         # current_db = utl.get_tenant(request_host)
 
         # Filtrage supplémentaire en fonction du champ restrict_tenant
-        queryset = queryset.filter(restrict_tenant__contains=[request_host.replace('.', '_')])
+        # queryset = queryset.filter(restrict_tenant__contains=[request_host.replace('.', '_')])
 
         # Filtrer par statut si passé (true/false)
         if statut is not None:
