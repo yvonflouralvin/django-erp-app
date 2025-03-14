@@ -1,11 +1,12 @@
 from django.db import models
 import uuid
+from core.models import CoreBaseModel
 
 
 # Create your models here.
 
 
-class Tenant(models.Model):
+class Tenant(CoreBaseModel):
     domain  = models.CharField(max_length=1000, primary_key=True)
     email = models.EmailField()
 
@@ -19,7 +20,7 @@ class Tenant(models.Model):
     created_at = models.DateTimeField(auto_now_add=True, null=True, blank=True)
 
 
-class Application(models.Model):
+class Application(CoreBaseModel):
 
     id = models.TextField(max_length=1000, primary_key=True, default=uuid.uuid4, editable=False) 
     name = models.CharField(max_length=1000, unique=True)
