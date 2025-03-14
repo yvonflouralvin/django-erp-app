@@ -1,11 +1,23 @@
 from django.db import models
 from django.contrib.auth.models import AbstractUser, Group, BaseUserManager, PermissionsMixin
 from django.db import models
+from django.utils import timezone 
 
 # Create your models here.
+class CoreBaseModel(models.Model):
+    created_at = models.DateTimeField(default=timezone.now, editable=False)
+    updated_at = models.DateTimeField(default=timezone.now)
 
+    class Meta:
+        abstract = True
 
-class Address(models.Model):
+    def save(self, *args, **kwargs):
+        if not self.id:  # Only set created_at for new instances
+            self.created_at = timezone.now()
+        self.updated_at = timezone.now()  # Always update updated_at
+        return super().save(*args, **kwargs)
+
+class Address(CoreBaseModel):
     street = models.CharField(max_length=100)
     city = models.CharField(max_length=100)
     state = models.CharField(max_length=100)
@@ -60,7 +72,7 @@ class User(AbstractUser,  PermissionsMixin):
     def __str__(self):
         return self.username
 
-class ListView(models.Model):
+class ListView(CoreBaseModel):
     id = models.CharField(max_length=1000, primary_key=True)
     description = models.TextField(default="")
     controller = models.CharField(null=False, max_length=1000)
