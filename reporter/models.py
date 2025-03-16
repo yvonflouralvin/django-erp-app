@@ -16,5 +16,5 @@ class ReportTask(CoreBaseModel):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     reporter_template = models.ForeignKey(ReporterTemplate, on_delete=models.CASCADE)
     status = models.BooleanField(default=True)
-    data = models.JSONField(default=())
+    data = models.JSONField(default=dict)
     

@@ -27,7 +27,7 @@ class Application(CoreBaseModel):
     description = models.TextField(null=True, blank=True)
     statut = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True, null=True, blank=True)
-    roles = models.JSONField(default=[], null=True, blank=True)
-    restrict_tenant = models.JSONField(default=[], null=True, blank=True)
+    roles = models.JSONField(default=dict, null=True, blank=True)
+    restrict_tenant = models.JSONField(default=dict, null=True, blank=True)
 
 

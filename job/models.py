@@ -13,9 +13,9 @@ class JobTemplate(CoreBaseModel):
 class Job(CoreBaseModel):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False) 
     status = models.BooleanField(default=False)
-    data = models.JSONField(default=())
+    data = models.JSONField(default=dict)
     create_at = models.DateTimeField(null=True, blank=True)
     close_at = models.DateTimeField(null=True, blank=True)
     user = models.ForeignKey(User, null=True, blank=True, on_delete=models.SET_NULL)
     task = models.ForeignKey(JobTemplate, null=False, on_delete=models.CASCADE)
-    results = models.JSONField(null=True, blank=True)
+    results = models.JSONField(null=True, blank=True, default=dict)
