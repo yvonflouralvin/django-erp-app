@@ -20,6 +20,7 @@ from graphql.helpers.db_graph_query import GraphQL
 graphql = GraphQL()
 
 
+
 # Celery settings
 CELERY_BROKER_URL = "redis://erp_stack_redis:6379"
 CELERY_RESULT_BACKEND = "redis://erp_stack_redis:6379"
@@ -37,6 +38,12 @@ ASGI_APPLICATION = 'erp.asgi.application'
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+
+# Configuration des médias
+MEDIA_URL = 'media/'
+MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
+
 
 # Loading Manifest
 
@@ -84,7 +91,8 @@ INSTALLED_APPS = [
     'reporter',
     'channels',
     'django_extensions',
-    'job'
+    'job',
+    'whatsapp'
 ]   
 
 for index, addon in enumerate(addons):

@@ -22,6 +22,8 @@ from django.urls import path, include
 from core.views import UserDetailView, RegisterView, OneUserDetailView, RemovePermissionFromUserView, AddPermissionToUserView, UserViewSet
 from tenant.views import CreateTenantAPIView
 from graphql.viewsets import GenericViewSet
+from django.conf import settings
+from django.conf.urls.static import static
 
 from pathlib import Path
 import os  
@@ -55,10 +57,11 @@ urlpatterns = [
     path('', include(router.urls)),
 
     path('api/apps/tenant/', include("tenant.urls")),
+    path('api/apps/whatsapp/', include("whatsapp.urls")),
     path('api/apps/reporter/', include("reporter.urls")),
 
     path('api/apps/erp-stack-tenants/', CreateTenantAPIView.as_view(), name='create-tenant')
-]
+] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -68,3 +71,5 @@ addons =  os.listdir("/addons")
 
 for index, app in enumerate(addons):
     urlpatterns.insert(index, path(f'api/apps/{app}/', include(f'{app}.urls')))
+
+# urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
