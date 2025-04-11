@@ -67,6 +67,8 @@ SECRET_KEY = 'django-insecure-yr58e(y&=og5(&2^or&%y=)6d6ngb_-fx)_7cpdqeuhv7sbpa5
 DEBUG = True
 
 hosts = [
+    'prod_erp_stack_backend',
+    'prod.saas.cd',
     os.environ.get('ERP_STACK_HOST'),
 ]
 
@@ -92,7 +94,8 @@ INSTALLED_APPS = [
     'channels',
     'django_extensions',
     'job',
-    'whatsapp'
+    'django_prometheus'
+    # 'whatsapp'
 ]   
 
 for index, addon in enumerate(addons):
@@ -100,6 +103,7 @@ for index, addon in enumerate(addons):
 
 
 MIDDLEWARE = [
+    "django_prometheus.middleware.PrometheusBeforeMiddleware",
     "erp.middleware.DynamicAllowHostMiddleware", 
     "erp.middleware.DomainMiddleware", 
     'django.middleware.security.SecurityMiddleware',
@@ -111,6 +115,7 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     "corsheaders.middleware.CorsMiddleware",
     "django.middleware.common.CommonMiddleware",
+    'django_prometheus.middleware.PrometheusAfterMiddleware'
 ]
 
 ROOT_URLCONF = 'erp.urls'
@@ -267,3 +272,27 @@ STATIC_URL = 'static/'
 # https://docs.djangoproject.com/en/5.0/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'handlers': {
+        'logstash': {
+            'level': 'INFO',
+            'class': 'logstash.TCPLogstashHandler',
+            'host': 'monitoring_logstash',
+            'port': 5044,
+            'version': 1,
+            'message_type': 'django',
+            'fqdn': False,
+            'tags': ['django'],
+        },
+    },
+    'loggers': {
+        'django': {
+            'handlers': ['logstash'],
+            'level': 'INFO',
+            'propagate': True,
+        },
+    },
+}
