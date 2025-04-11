@@ -92,7 +92,8 @@ INSTALLED_APPS = [
     'channels',
     'django_extensions',
     'job',
-    'whatsapp'
+    'whatsapp',
+    'django_prometheus'
 ]   
 
 for index, addon in enumerate(addons):
@@ -100,6 +101,7 @@ for index, addon in enumerate(addons):
 
 
 MIDDLEWARE = [
+    "django_prometheus.middleware.PrometheusBeforeMiddleware",
     "erp.middleware.DynamicAllowHostMiddleware", 
     "erp.middleware.DomainMiddleware", 
     'django.middleware.security.SecurityMiddleware',
@@ -111,6 +113,7 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     "corsheaders.middleware.CorsMiddleware",
     "django.middleware.common.CommonMiddleware",
+    'django_prometheus.middleware.PrometheusAfterMiddleware'
 ]
 
 ROOT_URLCONF = 'erp.urls'

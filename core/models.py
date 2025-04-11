@@ -39,7 +39,11 @@ class UserManager(BaseUserManager):
         extra_fields.setdefault('is_superuser', True)
 
         return self.create_user(username, email, password, **extra_fields)
-
+    
+class WorkSpace(CoreBaseModel):
+    id = models.CharField(max_length=1000, primary_key=True)
+    name = models.TextField(default="")
+    description = models.TextField(default="")
 
 class User(AbstractUser,  PermissionsMixin):
     # Ajouter des champs personnalisés ici
@@ -67,10 +71,14 @@ class User(AbstractUser,  PermissionsMixin):
         verbose_name='groups'
     )
 
+    workspace = models.ManyToManyField(WorkSpace, verbose_name="workspaces")
+
     objects = UserManager()
 
     def __str__(self):
         return self.username
+
+
 
 class ListView(CoreBaseModel):
     id = models.CharField(max_length=1000, primary_key=True)
