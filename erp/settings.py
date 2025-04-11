@@ -94,8 +94,8 @@ INSTALLED_APPS = [
     'channels',
     'django_extensions',
     'job',
+    # 'whatsapp',
     'django_prometheus'
-    # 'whatsapp'
 ]   
 
 for index, addon in enumerate(addons):

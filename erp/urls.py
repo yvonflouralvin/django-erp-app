@@ -59,9 +59,8 @@ urlpatterns = [
     path('api/apps/tenant/', include("tenant.urls")),
     # path('api/apps/whatsapp/', include("whatsapp.urls")),
     path('api/apps/reporter/', include("reporter.urls")),
-
-    path('api/apps/erp-stack-tenants/', CreateTenantAPIView.as_view(), name='create-tenant'),
-    path("api/", include("django_prometheus.urls"))
+    path("api/", include("django_prometheus.urls")),
+    path('api/apps/erp-stack-tenants/', CreateTenantAPIView.as_view(), name='create-tenant')
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
