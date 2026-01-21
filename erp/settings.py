@@ -102,7 +102,7 @@ for index, addon in enumerate(addons):
 
 MIDDLEWARE = [
     "django_prometheus.middleware.PrometheusBeforeMiddleware",
-    "erp.middleware.DynamicAllowHostMiddleware", 
+    #"erp.middleware.DynamicAllowHostMiddleware", 
     "erp.middleware.DomainMiddleware", 
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
@@ -142,7 +142,8 @@ WSGI_APPLICATION = 'erp.wsgi.application'
 DATABASES = {
    'default': {
         'ENGINE': 'django.db.backends.postgresql',
-        'NAME': os.environ["POSTGRES_DB"],
+        'NAME': "ispdev_saas_cd",
+        # 'NAME': os.environ["POSTGRES_DB"],
         'USER': os.environ["POSTGRES_USER"],
         'PASSWORD': os.environ["POSTGRES_PASSWORD"],
         'HOST': os.environ["POSTGRES_HOST"],
@@ -150,63 +151,67 @@ DATABASES = {
     }
 }
 
-tenants, total_rows, total_pages = graphql.select_from_table_depth({
-    "table_name": "tenant_tenant"
-})
+# tenants, total_rows, total_pages = graphql.select_from_table_depth({
+#     "table_name": "tenant_tenant"
+# })
 
-def add_host(host: str): 
-    ALLOWED_HOSTS.append(f'{host}') 
-    ALLOWED_HOSTS.append(f'https://{host}') 
-    CORS_ALLOWED_ORIGINS.append(f'https://{host}')
-    CSRF_TRUSTED_ORIGINS.append(f'https://{host}')
 
-    ALLOWED_HOSTS.append(f'api-{host}') 
-    ALLOWED_HOSTS.append(f'https://api-{host}') 
-    CORS_ALLOWED_ORIGINS.append(f'https://{host}')
-    CSRF_TRUSTED_ORIGINS.append(f'https://{host}')
+ALLOWED_HOSTS = [
+    "ispdev.saas.cd",
+    "apiispdev.saas.cd"
+]
 
-for host in hosts:
-    add_host(host)
+CORS_ALLOWED_ORIGINS =[
+    "https://ispdev.saas.cd",
+    "https://apiispdev.saas.cd"
+]
+CSRF_TRUSTED_ORIGINS = [
+    "https://ispdev.saas.cd",
+    "https://apiispdev.saas.cd"
+]
+
+# for host in hosts:
+#     add_host(host)
 
 # tenant_template_database
-DATABASES[f'tenant_template_database'] = {
-        'ENGINE': 'django.db.backends.postgresql',
-        'NAME':  'tenant_template_database',
-        'USER': os.environ["POSTGRES_USER"],
-        'PASSWORD': os.environ["POSTGRES_PASSWORD"],
-        'HOST': os.environ["POSTGRES_HOST"],
-        'PORT': os.environ["POSTGRES_PORT"],
-        "ATOMIC_REQUESTS": True,
-        "OPTIONS": {},
-        "TIME_ZONE": None,
-        "AUTOCOMMIT": True,
-        "CONN_MAX_AGE": 0,
-        "CONN_HEALTH_CHECKS": False,
-        "TEST": {'CHARSET': None, 'COLLATION': None, 'MIGRATE': True, 'MIRROR': None, 'NAME': None}
-}
+# DATABASES = {
+#         'ENGINE': 'django.db.backends.postgresql',
+#         'NAME':  'ispdev_saas_cd',
+#         'USER': os.environ["POSTGRES_USER"],
+#         'PASSWORD': os.environ["POSTGRES_PASSWORD"],
+#         'HOST': os.environ["POSTGRES_HOST"],
+#         'PORT': os.environ["POSTGRES_PORT"],
+#         "ATOMIC_REQUESTS": True,
+#         "OPTIONS": {},
+#         "TIME_ZONE": None,
+#         "AUTOCOMMIT": True,
+#         "CONN_MAX_AGE": 0,
+#         "CONN_HEALTH_CHECKS": False,
+#         "TEST": {'CHARSET': None, 'COLLATION': None, 'MIGRATE': True, 'MIRROR': None, 'NAME': None}
+# }
 
-for tenant in tenants: 
-    DATABASES[f'{str(tenant["domain"]).replace(".", "_")}'] = {
-        'ENGINE': 'django.db.backends.postgresql',
-        'NAME':  str(tenant["domain"]).replace(".", "_"),
-        'USER': os.environ["POSTGRES_USER"],
-        'PASSWORD': os.environ["POSTGRES_PASSWORD"],
-        'HOST': os.environ["POSTGRES_HOST"],
-        'PORT': os.environ["POSTGRES_PORT"],
-        "ATOMIC_REQUESTS": True,
-        "OPTIONS": {},
-        "TIME_ZONE": None,
-        "AUTOCOMMIT": True,
-        "CONN_MAX_AGE": 0,
-        "CONN_HEALTH_CHECKS": False,
-        "TEST": {'CHARSET': None, 'COLLATION': None, 'MIGRATE': True, 'MIRROR': None, 'NAME': None}
-    }
+# for tenant in tenants: 
+#     DATABASES[f'{str(tenant["domain"]).replace(".", "_")}'] = {
+#         'ENGINE': 'django.db.backends.postgresql',
+#         'NAME':  str(tenant["domain"]).replace(".", "_"),
+#         'USER': os.environ["POSTGRES_USER"],
+#         'PASSWORD': os.environ["POSTGRES_PASSWORD"],
+#         'HOST': os.environ["POSTGRES_HOST"],
+#         'PORT': os.environ["POSTGRES_PORT"],
+#         "ATOMIC_REQUESTS": True,
+#         "OPTIONS": {},
+#         "TIME_ZONE": None,
+#         "AUTOCOMMIT": True,
+#         "CONN_MAX_AGE": 0,
+#         "CONN_HEALTH_CHECKS": False,
+#         "TEST": {'CHARSET': None, 'COLLATION': None, 'MIGRATE': True, 'MIRROR': None, 'NAME': None}
+#     }
     
-    add_host(tenant["domain"])
+#     add_host(tenant["domain"])
    
 
 
-DATABASE_ROUTERS = ["erp.middleware.AuthRouter"]
+#DATABASE_ROUTERS = ["erp.middleware.AuthRouter"]
 
 # put on your settings.py file below INSTALLED_APPS
 REST_FRAMEWORK = {

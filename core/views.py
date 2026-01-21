@@ -1,9 +1,11 @@
 # core/views.py
+from rest_framework import viewsets, filters
+from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from django.contrib.auth.models import Permission
-from core.models import User, ListView
+from core.models import User, ListView, FormView
 from rest_framework import status
 import json
 from django.http import JsonResponse
@@ -13,10 +15,11 @@ from django.views.decorators.csrf import csrf_exempt
 from django.utils.decorators import method_decorator
 from django.http import JsonResponse
 from celery.result import AsyncResult
-from .serializers import UserSerializer
+from .serializers import UserSerializer, FormViewSerializer
 from rest_framework.decorators import action
 from rest_framework import viewsets, permissions
 from django.utils.module_loading import import_string
+from core.utils import Paginator
 
 class AddPermissionToUserView(APIView):
     permission_classes = [IsAuthenticated]  # S'assurer que l'utilisateur est authentifié
@@ -327,3 +330,12 @@ class DynamicViewSetProxy(APIView):
             return self.dispatch_action(request, viewset, action_name, *args, **kwargs)
 
         return viewset.destroy(request, *args, **kwargs)
+
+
+
+class FormViewSet(viewsets.ModelViewSet):
+
+    queryset = FormView.objects.all()
+    serializer_class = FormViewSerializer
+    pagination_class = Paginator
+    filter_backends = [filters.SearchFilter, DjangoFilterBackend]

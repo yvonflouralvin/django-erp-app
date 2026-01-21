@@ -4,6 +4,7 @@ from django.apps import apps
 from django.core.exceptions import FieldDoesNotExist
 from django.db.models import Q
 from core.utils import Paginator
+from django.utils import timezone
 
 class GenericViewSet(ViewSet):
     """
@@ -44,6 +45,10 @@ class GenericViewSet(ViewSet):
                         return Response({"error": f"Erreur lors de la création du champ relationnel '{field}': {str(e)}"}, status=400)
                 else:  # Si c'est une valeur simple (ID ou champ)
                     data[field] = value
+
+             # ✅ Ajouter created_at si manquant
+            if "created_at" in [f.name for f in model_class._meta.fields] and "created_at" not in data:
+                data["created_at"] = timezone.now()
 
             try:
                 instance = model_class.objects.create(**data)

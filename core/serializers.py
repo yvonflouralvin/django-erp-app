@@ -1,5 +1,5 @@
 from rest_framework import serializers 
-from core.models import User
+from core.models import User, FormView
 from django.contrib.auth.hashers import make_password
 
 
@@ -26,3 +26,9 @@ class UserSerializer(serializers.ModelSerializer):
         
         return super().update(instance, validated_data)
 
+
+class FormViewSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = FormView
+        fields = ['id', 'description', 'controller', 'ui', 'addon', 'dashboardLayouting']

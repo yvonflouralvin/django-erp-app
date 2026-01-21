@@ -5,15 +5,15 @@ import uuid
 
 class GraphQL():
 
-    def table_exists(self, table_name, db_alias='default'):
-        with connections[db_alias].cursor() as cursor:
+    def table_exists(self, table_name, db_alias='default'): 
+        with connections['default'].cursor() as cursor:
             cursor.execute("""
                 SELECT to_regclass(%s);
             """, [table_name])
             result = cursor.fetchone()
         return result[0] is not None
 
-    def update_table(self, update_data,db_alias='default'):
+    def update_table(self, update_data,db_alias='default'): 
         """
         Update data dynamically in a PostgreSQL table based on provided JSON data.
         
@@ -39,7 +39,7 @@ class GraphQL():
             # Establish connection to PostgreSQL
             
             conn = connections
-            cur = conn[db_alias].cursor()
+            cur = conn['default'].cursor()
             
             # Construct the SQL query dynamically
             set_values = ', '.join([f"{key} = %s" for key in update_data['set_values']])
@@ -66,32 +66,9 @@ class GraphQL():
         
         return rows_affected
 
-    # Example usage:
-    # if __name__ == "__main__update":
-    #     # Example JSON data
-    #     json_data = {
-    #         "table_name": "my_table",
-    #         "set_values": {"column1": "new_value1", "column2": "new_value2"},
-    #         "condition": "id = %s"
-    #     }
-        
-    #     # Example PostgreSQL connection parameters
-    #     connection_params = {
-    #         "host": "your_host",
-    #         "port": "your_port",
-    #         "database": "your_database",
-    #         "user": "your_user",
-    #         "password": "your_password"
-    #     }
-        
-    #     # Call the function
-    #     rows_affected = update_table(json_data)
-        
-    #     # Print the number of rows affected
-    #     print("Rows affected:", rows_affected)
 
 
-    def insert_into_table(self, insert_data, db_alias='default'):
+    def insert_into_table(self, insert_data, db_alias='default'): 
         """
         Insert data dynamically into a PostgreSQL table based on provided JSON data.
         
@@ -111,7 +88,7 @@ class GraphQL():
         try:
             # Establish connection to PostgreSQL
             conn = connections
-            cur = conn[db_alias].cursor()
+            cur = conn['default'].cursor()
 
             # Check for UUID or Auto-increment insertion
             if 'id' in insert_data:
@@ -159,31 +136,8 @@ class GraphQL():
                 cur.close()
         return ids
 
-    # Example usage:
-    # if __name__ == "__main__insert":
-    #     # Example JSON data
-    #     json_data = {
-    #         "table_name": "my_table",
-    #         "columns": ["column1", "column2", "column3"],
-    #         "values": [
-    #             ["value1_row1", "value2_row1", "value3_row1"],
-    #             ["value1_row2", "value2_row2", "value3_row2"]
-    #         ]
-    #     }
-        
-    #     # Example PostgreSQL connection parameters
-    #     connection_params = {
-    #         "host": "your_host",
-    #         "port": "your_port",
-    #         "database": "your_database",
-    #         "user": "your_user",
-    #         "password": "your_password"
-    #     }
-        
-    #     # Call the function
-    #     insert_into_table(json_data)
 
-    def select_from_table_depth(self, select_data, db_alias='default'):
+    def select_from_table_depth(self, select_data, db_alias='default'): 
         """
         Select data dynamically from a PostgreSQL table based on provided JSON data,
         including related objects based on foreign key relationships.
@@ -213,7 +167,7 @@ class GraphQL():
         try:
             # Establish connection to PostgreSQL
             conn = connections
-            cur =  conn[db_alias].cursor()
+            cur =  conn['default'].cursor()
                 
             if 'page_size' in select_data and 'page_number' in select_data:
                 # Construct the count query
@@ -341,32 +295,7 @@ class GraphQL():
 
         return related_results
 
-    
-    # Example usage:
-    # if __name__ == "__main__select":
-    #     # Example JSON data
-    #     json_data = {
-    #         "table_name": "my_table",
-    #         "columns": ["column1", "column2", "column3"],
-    #         "condition": "column1 = %s",
-    #         "params": ["value1"]
-    #     }
-        
-    #     # Example PostgreSQL connection parameters
-    #     connection_params = {
-    #         "host": "your_host",
-    #         "port": "your_port",
-    #         "database": "your_database",
-    #         "user": "your_user",
-    #         "password": "your_password"
-    #     }
-        
-    #     # Call the function
-    #     json_results = select_from_table(json_data)
-        
-    #     # Print the JSON results
-    #     print("Selected rows (JSON format):")
-    #     print(json_results)
+
 
 
     def delete_from_table(self, delete_data, db_alias='default'):
@@ -394,7 +323,7 @@ class GraphQL():
         try:
             # Establish connection to PostgreSQL
             conn = connections
-            cur = conn[db_alias].cursor()
+            cur = conn['default'].cursor()
             
             # Construct the SQL query dynamically
             delete_query = f"DELETE FROM {delete_data['table_name']} WHERE {delete_data['condition']}"
@@ -422,27 +351,3 @@ class GraphQL():
                 cur.close()
         
         return rows_deleted
-
-    # Example usage:
-    # if __name__ == "__main__delete":
-    #     # Example JSON data
-    #     json_data = {
-    #         "table_name": "my_table",
-    #         "condition": "column1 = %s",
-    #         "params": ["value1"]
-    #     }
-        
-    #     # Example PostgreSQL connection parameters
-    #     connection_params = {
-    #         "host": "your_host",
-    #         "port": "your_port",
-    #         "database": "your_database",
-    #         "user": "your_user",
-    #         "password": "your_password"
-    #     }
-        
-    #     # Call the function
-    #     rows_deleted = delete_from_table(json_data)
-        
-    #     # Print the number of rows deleted
-    #     print("Rows deleted:", rows_deleted)
