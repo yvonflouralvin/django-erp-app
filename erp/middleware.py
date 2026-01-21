@@ -15,6 +15,8 @@ from django.http import HttpResponseNotFound
 # from app.core.utils import make_get_request_with_bearer
 import requests
 
+from utils import normalize_host
+
 
 def make_get_request_with_bearer(url: str, token: str, params: dict = None) -> dict:
     """
@@ -139,32 +141,84 @@ class DomainMiddleware:
         response = self.get_response(request)
         return response
 
-class DynamicAllowHostMiddleware:
-    def __init__(self, get_response):
-        self.get_response = get_response
 
-        # Charger les routes autorisées depuis la variable d'environnement
-        self.allowed_routes = os.getenv('ALLOWED_ROUTES', '').split(',')
+# class DynamicAllowHostMiddleware:
 
-    def __call__(self, request):
-
-        # Si la route est dans les routes autorisées, on passe directement la requête sans vérification
-        if any(request.path.startswith(route) for route in self.allowed_routes):
-            return self.get_response(request)
-
-        graphql = GraphQL()
-        tenants, total_rows, total_pages = graphql.select_from_table_depth({
-            "table_name": "tenant_tenant",
-            "condition": "domain = %s",
-            "params": [str(request.get_host()).split(":")[0]]
-        })
-
-        if len(tenants) <= 0 :
-            return HttpResponseNotFound("Page not found")
-        
-        return self.get_response(request)
     
+#     def __init__(self, get_response):
+#         self.get_response = get_response
+
+#         # Charger les routes autorisées depuis la variable d'environnement
+#         self.allowed_routes = os.getenv('ALLOWED_ROUTES', '').split(',')
+
+#     def __call__(self, request):
+
+#         # Si la route est dans les routes autorisées, on passe directement la requête sans vérification
+#         if any(request.path.startswith(route) for route in self.allowed_routes):
+#             return self.get_response(request)
+
+#         graphql = GraphQL()
+#         tenants, total_rows, total_pages = graphql.select_from_table_depth({
+#             "table_name": "tenant_tenant",
+#             "condition": "domain = %s",
+#             "params": [str(request.get_host()).split(":")[0]]
+#         })
+
+#         if len(tenants) <= 0 :
+#             return HttpResponseNotFound("Page not found")
+        
+#         return self.get_response(request)
+    
+
 class AuthRouter:
+    """
+    Database router basé sur la variable d'environnement :
+    DB_TENANT_<HOST_NORMALISÉ>=<DB_NAME>
+    """
+
+    ENV_PREFIX = "DB_TENANT_"
+
+    def _get_db_from_request(self):
+        request = get_current_request()
+        if request is None:
+            return None
+
+        host = request.get_host().split(":")[0]
+
+        # Bypass ERP central
+        if os.getenv("ERP_STACK_HOST") == host:
+            return None
+
+        normalized_host = normalize_host(host)
+        env_key = f"{self.ENV_PREFIX}{normalized_host}"
+
+        db_name = os.getenv(env_key)
+
+        if not db_name:
+            return None  # fallback default
+
+        if db_name not in settings.DATABASES:
+            return None  # sécurité
+
+        print("DB_NAME : ",db_name)
+
+        return db_name
+
+    def db_for_read(self, model, **hints):
+        return self._get_db_from_request()
+
+    def db_for_write(self, model, **hints):
+        return self._get_db_from_request()
+
+    def allow_relation(self, obj1, obj2, **hints):
+        return True
+
+    def allow_migrate(self, db, app_label, model_name=None, **hints):
+        return True
+
+
+
+# class AuthRouter:
     """
     A router to control all database operations on models in the
     auth and contenttypes applications.

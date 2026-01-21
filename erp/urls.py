@@ -19,7 +19,7 @@ from django.urls import path, include
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 from django.contrib import admin
 from django.urls import path, include
-from core.views import UserDetailView, RegisterView, OneUserDetailView, RemovePermissionFromUserView, AddPermissionToUserView, UserViewSet
+from core.views import UserDetailView, RegisterView, OneUserDetailView, RemovePermissionFromUserView, AddPermissionToUserView, UserViewSet, FormViewSet
 from tenant.views import CreateTenantAPIView
 from graphql.viewsets import GenericViewSet
 from django.conf import settings
@@ -33,7 +33,7 @@ from rest_framework.routers import DefaultRouter
 
 router = DefaultRouter() 
 
-# router.register(r'api/apps/generic/(?P<app>[^/.]+)/(?P<model>[^/.]+)', GenericViewSet, basename='generic')
+router.register(r'form', FormViewSet, basename='form-viewsert')
 
 urlpatterns = [
     path('admin/', admin.site.urls), 
@@ -54,13 +54,14 @@ urlpatterns = [
     path('api/apps/core/', include("core.urls")),
     path('api/apps/graphql/', include("graphql.urls")),
     path('api/apps/generic/<str:app>/<str:model>/', GenericViewSet.as_view({'post': 'post'}),name='generic-viewset'),
-    path('', include(router.urls)),
+    path('api/apps/', include(router.urls)),
 
     path('api/apps/tenant/', include("tenant.urls")),
     # path('api/apps/whatsapp/', include("whatsapp.urls")),
     path('api/apps/reporter/', include("reporter.urls")),
     path("api/", include("django_prometheus.urls")),
-    path('api/apps/erp-stack-tenants/', CreateTenantAPIView.as_view(), name='create-tenant')
+    path('api/apps/erp-stack-tenants/', CreateTenantAPIView.as_view(), name='create-tenant'),
+    # path('api/apps/form/',FormViewSet.as_view(), name='form-viewsert' )
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.

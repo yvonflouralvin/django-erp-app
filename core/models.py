@@ -5,8 +5,8 @@ from django.utils import timezone
 
 # Create your models here.
 class CoreBaseModel(models.Model):
-    created_at = models.DateTimeField(default=timezone.now, editable=False)
-    updated_at = models.DateTimeField(default=timezone.now)
+    created_at = models.DateTimeField(editable=False, auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         abstract = True
@@ -79,6 +79,13 @@ class User(AbstractUser,  PermissionsMixin):
         return self.username
 
 
+class FormView(CoreBaseModel):
+    id = models.CharField(max_length=1000, primary_key=True)
+    description = models.TextField(default="")
+    controller = models.CharField(null=False, max_length=1000)
+    ui = models.CharField(null=False, max_length=1000)
+    addon = models.CharField(null=False, max_length=1000, default="")
+    dashboardLayouting = models.BooleanField(default=True)
 
 class ListView(CoreBaseModel):
     id = models.CharField(max_length=1000, primary_key=True)

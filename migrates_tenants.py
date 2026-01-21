@@ -8,6 +8,7 @@ from django.contrib.auth.models import Permission
 from django.contrib.contenttypes.models import ContentType
 from reporter.models import ReporterTemplate
 from job.models import JobTemplate
+from core.models import FormView
 
 gql = GraphQL()
 def run_django_migrations(database_name):
@@ -53,6 +54,7 @@ def process_manifest_for(folder_path, folder_name, db_name):
                     }
                 )
                 roles = manifest_data.get('roles', [])
+                forms = manifest_data.get('forms', [])
                 restrict_tenant = manifest_data.get('restrict-tenant', [])
                 jobs = manifest_data.get('jobs', [])
 
@@ -118,6 +120,26 @@ def process_manifest_for(folder_path, folder_name, db_name):
                     except Exception as e:
                         print(e)
                         pass
+
+                for form_row in forms :
+                    try:
+                        form, created = FormView.objects.using(db_name).update_or_create(
+                            id = form_row["id"],
+                            defaults={
+                                "description": form_row["description"],
+                                "controller": form_row["controller"],
+                                "ui": form_row["ui"],
+                                "addon":folder_name,
+                                "dashboardLayouting": form_row['dashboardLayouting']
+                            }
+                        ) 
+                        form.save()
+                        print(f'FormView : {form.id} saved for : {db_name} ')
+                        pass
+                    except Exception as e:
+                        print(e)
+                        pass
+
                 print(f"Application '{name}' enregistrée avec succès dans la base de données '{db_name}'.")
         except Exception as e:
             print(f"Erreur lors du traitement de {manifest_path}: {e}")

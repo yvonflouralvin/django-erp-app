@@ -1,0 +1,19 @@
+{
+    "name":"Whatsapp Application",
+    "description": "Whatsapp Application",
+    "version": "1.0.1",
+    "depends":[ 
+    ],
+    "restrict-tenant": [ 
+        "saas_cd"
+    ],
+    "roles":[
+    ],
+    "jobs": [
+        {
+            "id":"sending_whatsapp_message",
+            "description":"This job is used for sending whatsapp message",
+            "target": "whatsapp.utils.send_message"
+        }
+    ]
+}
